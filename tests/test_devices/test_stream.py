@@ -1,6 +1,7 @@
 import re
 import warnings
 from pathlib import Path
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -411,3 +412,19 @@ def test_writer_calls_match_avi_frame_count(tmp_path: Path, set_okdev_input, mon
     assert (
         call_count["ok"] == avi_frames
     ), f"write_frame True returns ({call_count['ok']}) != AVI frames ({avi_frames})"
+
+
+@pytest.mark.parametrize("filter_config", [None, "test_remove_stripe_example"])
+def test_video_display_with_and_without_filter(filter_config, set_okdev_input):
+    """
+    The video window shows frames whether or not a frequency mask is configured
+    (the filtered video node depends on the filter, which is disabled without a mask).
+    """
+    set_okdev_input(DATA_DIR / "stream_daq_test_fpga_raw_input_200px.bin")
+    daq_inst = StreamDevice(config=StreamDevConfig.from_id("test-wireless-200px"))
+    mask = FrequencyMaskingConfig.from_id(filter_config) if filter_config else None
+
+    with patch("cv2.imshow") as mock_imshow:
+        daq_inst.capture(show_video=True, freq_mask_config=mask)
+
+    assert mock_imshow.call_count > 0

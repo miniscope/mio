@@ -10,6 +10,9 @@ input:
   show_video:
     type: bool
     default: false
+  show_raw_video:
+    type: bool
+    default: false
   show_metadata:
     type: bool
     default: false
@@ -52,3 +55,12 @@ nodes:
       window: "image"
     depends:
       - frame: filter.value
+  # Nodes that depend on a disabled node are never called, so without a frequency mask
+  # (filter disabled) the frame is shown by this node instead
+  video_raw:
+    type: mio.devices.stream.nodes.imshow
+    enabled: input.show_raw_video
+    params:
+      window: "image"
+    depends:
+      - frame: input.frame
