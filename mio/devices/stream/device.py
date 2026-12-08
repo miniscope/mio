@@ -160,7 +160,9 @@ class StreamDevice(Device):
                 "config": self.config,
                 "capture_binary": binary,
                 "header_csv": metadata,
-                "show_video": show_video,
+                # the filtered video node only runs with a mask, the raw one only without
+                "show_video": bool(show_video) and freq_mask_config is not None,
+                "show_raw_video": bool(show_video) and freq_mask_config is None,
                 "show_metadata": show_metadata,
                 "freq_mask_config": (
                     FrequencyMaskingConfig.from_any(freq_mask_config) if freq_mask_config else None
