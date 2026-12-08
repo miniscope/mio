@@ -29,8 +29,8 @@ from mio.models.update import UpdateBatch
     "-k",
     "--key",
     required=False,
-    type=click.Choice(["LED", "GAIN", "ROI_X", "ROI_Y", "SUBSAMPLE"]),
-    help="key to update.",
+    type=click.Choice(["LED", "GAIN", "ROI_X", "ROI_Y", "SUBSAMPLE", "QUERY"]),
+    help="key to update. QUERY: value = kind (0 info, 1 status, 2 config) + 16 * tag.",
 )
 @click.option(
     "-v",

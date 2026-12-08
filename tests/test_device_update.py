@@ -5,7 +5,7 @@ import serial
 from pydantic import ValidationError
 
 from mio.device_update import device_update, find_ftdi_device
-from mio.models.devupdate import UpdateCommandDefinitions, UpdateKey
+from mio.models.devupdate import DevUpdateCommand, UpdateCommandDefinitions, UpdateKey
 
 
 @pytest.fixture
@@ -225,3 +225,15 @@ def test_specified_port_not_ftdi_device(mock_serial_fixture):
 
     with pytest.raises(ValueError, match="No FTDI devices found."):
         device_update(key, value, device_id)
+
+
+@pytest.mark.parametrize(
+    "mock_serial_fixture",
+    [[{"vid": 0x0403, "pid": 0x6001, "device": "COM3"}]],
+    indirect=True,
+)
+def test_query_value_range(mock_serial_fixture):
+    """QUERY values are kind | tag << 4, 12 bits"""
+    DevUpdateCommand(device_id=0, port="COM3", key="QUERY", value=4095)
+    with pytest.raises(ValidationError):
+        DevUpdateCommand(device_id=0, port="COM3", key="QUERY", value=4096)
