@@ -2,6 +2,9 @@
 CLI for updating device over IR or UART.
 """
 
+import json
+from pathlib import Path
+
 import click
 
 from mio.cli.common import ConfigIDOrPath
@@ -46,7 +49,29 @@ from mio.models.update import UpdateBatch
     type=ConfigIDOrPath(),
     help=("Batch config (ID or YAML path). " "Provide a list of device entries."),
 )
-def update(port: str, key: str, value: int, device_id: int, batch: str) -> None:
+@click.option(
+    "--protocol",
+    type=click.Choice(["v1", "v2"]),
+    default="v2",
+    help="IR command protocol. v2 (default): sequence number, CRC and answer; v1: old firmware.",
+)
+@click.option(
+    "--ack",
+    type=click.Path(path_type=Path),
+    required=False,
+    help="v2: packets.jsonl of the running capture; resend until the device acknowledges.",
+)
+@click.option("--retries", type=int, default=3, help="With --ack: resends after a NAK or timeout.")
+def update(
+    port: str,
+    key: str,
+    value: int,
+    device_id: int,
+    batch: str,
+    protocol: str,
+    ack: Path | None,
+    retries: int,
+) -> None:
     """
     Update device configuration.
     """
@@ -57,11 +82,25 @@ def update(port: str, key: str, value: int, device_id: int, batch: str) -> None:
     if batch and (key or value):
         raise click.UsageError("Options --key/--value and --batch are mutually exclusive.")
     if key and value is not None:
-        device_update(port=port, key=key, value=value, device_id=device_id)
+        result = device_update(
+            port=port,
+            key=key,
+            value=value,
+            device_id=device_id,
+            protocol=protocol,
+            ack=ack,
+            retries=retries,
+        )
+        if result is not None:
+            click.echo(json.dumps(result))
+            if ack is not None and result["status"] not in ("OK", "DUPLICATE"):
+                raise click.ClickException(f"not acknowledged: {result['status'] or 'no answer'}")
     elif batch:
         batch_cfg = UpdateBatch.from_any(batch)
         for entry_port, entry_dev_id, k, v in batch_cfg.iter_updates(port):
-            device_update(port=entry_port, key=k, value=v, device_id=entry_dev_id)
+            device_update(
+                port=entry_port, key=k, value=v, device_id=entry_dev_id, protocol=protocol
+            )
     else:
         raise click.UsageError("Either --key with --value or --restart must be specified.")
 

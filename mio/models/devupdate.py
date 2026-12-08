@@ -23,6 +23,7 @@ class UpdateCommandDefinitions:
     # Header to indicate key/value.
     # It probably won't be used in other places so defined here.
     id_header = 0b00000000
+    id_v2_flag = 0b00100000  # ID payload bit 5: IR command v2 frame
     key_header = 0b11000000
     LSB_header = 0b01000000
     MSB_header = 0b10000000
