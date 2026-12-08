@@ -124,12 +124,16 @@ def capture(
         video_output = unique_stem_path.with_suffix(".avi") if mode == "capture" else None
         metadata_output = unique_stem_path.with_suffix(".csv") if mode == "capture" else None
         binary_output = unique_stem_path.with_suffix(".bin") if binary_export else None
+        packet_output = (
+            unique_stem_path.with_suffix(".packets.jsonl") if mode == "capture" else None
+        )
         # TODO: Restore BER mode
         # ber_output = unique_stem_path.with_suffix(".json") if mode == "ber" else None
     else:
         video_output = None
         metadata_output = None
         binary_output = None
+        packet_output = None
         # ber_output = None
 
     if freq_mask_config:
@@ -145,6 +149,7 @@ def capture(
         show_video=not no_display and mode == "capture",
         show_metadata=metadata_display and mode == "capture",
         freq_mask_config=freq_mask_config,
+        packets=packet_output,
     )
 
 

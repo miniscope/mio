@@ -126,6 +126,7 @@ class StreamDevice(Device):
         show_metadata: bool | None = False,
         freq_mask_config: FrequencyMaskingConfig | None = None,
         n_frames: int | None = None,
+        packets: Path | None = None,
     ) -> None:
         """
         Entry point to start frame capture.
@@ -153,12 +154,15 @@ class StreamDevice(Device):
             When ``mode == "ber"``, JSON file to write the BER summary to.
         n_frames: int, optional
             If set, only capture n_frames from the source, then quit
+        packets: Path, optional
+            JSON Lines file for the packets found between image buffers (e.g. IR query replies)
         """
         tube = Tube.from_specification(
             self.tube_id,
             input={
                 "config": self.config,
                 "capture_binary": binary,
+                "packet_log": packets,
                 "header_csv": metadata,
                 "show_video": show_video,
                 "show_metadata": show_metadata,

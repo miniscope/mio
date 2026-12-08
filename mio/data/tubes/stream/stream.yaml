@@ -10,6 +10,9 @@ input:
   capture_binary:
     type: pathlib.Path
     required: false
+  packet_log:
+    type: pathlib.Path
+    required: false
   video_path:
     type: pathlib.Path
     required: false
@@ -36,6 +39,7 @@ nodes:
     params:
       tube: stream-fpga
       capture_binary: input.capture_binary
+      packet_log: input.packet_log
       config: input.config
 
   frame_assembly:
