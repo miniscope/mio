@@ -11,6 +11,9 @@ input:
   capture_binary:
     type: pathlib.Path | None
     scope: tube
+  packet_log:
+    type: pathlib.Path | None
+    scope: tube
 
 nodes:
   fpga:
@@ -23,6 +26,15 @@ nodes:
       config: input.config
     depends:
       - chunk: fpga.chunk
+
+  # variable-length packets between image buffers (IR query replies etc.)
+  packets:
+    type: mio.devices.stream.packets.PacketExtractor
+    params:
+      config: input.config
+      path: input.packet_log
+    depends:
+      - chunks: split_buffers.chunks
 
   # binary i/o
   write_binary:
