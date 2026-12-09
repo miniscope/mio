@@ -23,6 +23,7 @@ class UpdateCommandDefinitions:
     # Header to indicate key/value.
     # It probably won't be used in other places so defined here.
     id_header = 0b00000000
+    id_v2_flag = 0b00100000  # ID payload bit 5: IR command v2 frame
     key_header = 0b11000000
     LSB_header = 0b01000000
     MSB_header = 0b10000000
@@ -41,6 +42,7 @@ class UpdateKey(int, Enum):
     ROI_X = 2
     ROI_Y = 3
     SUBSAMPLE = 4
+    QUERY = 10  # reply packet in the stream: value bits 3:0 kind, bits 11:4 tag
     """
     ROI_WIDTH = 4  # not implemented
     ROI_HEIGHT = 5  # not implemented
@@ -75,6 +77,8 @@ class DevUpdateCommand(BaseModel):
             assert value in [DeviceCommand.REBOOT.value], "For DEVICE, value must be in [200]"
         elif key == UpdateKey.SUBSAMPLE:
             assert value in [0, 1], "For SUBSAMPLE, value must be in [0, 1]"
+        elif key == UpdateKey.QUERY:
+            assert 0 <= value < 4096, "For QUERY, value must be in [0, 4095] (kind | tag << 4)"
         elif key in [UpdateKey.ROI_X, UpdateKey.ROI_Y]:
             # validation not implemented
             pass
